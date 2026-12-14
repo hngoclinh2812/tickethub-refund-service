@@ -1,0 +1,1 @@
+# Chạy trên EC2: credentials AWS lấy từ IAM Role của instance. Không cần DB.

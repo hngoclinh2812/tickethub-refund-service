@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: tickethub-refund
+  profiles:
+    default: local
+  lifecycle:
+    # Khi ASG scale-in, chờ tối đa 30s để xử lý xong message đang dở
+    timeout-per-shutdown-phase: 30s
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:ap-southeast-1}
+      sqs:
+        # Queue phải được tạo sẵn (kèm DLQ), không để app tự tạo
+        queue-not-found-strategy: fail
+        listener:
+          # Số message xử lý song song trên một instance. Mỗi message chờ 2-3s,
+          # nên một instance xử lý khoảng 2 message/giây; queue dài hơn thì ASG scale-out.
+          max-concurrent-messages: ${APP_CONCURRENCY:5}
+          max-messages-per-poll: 5
+
+server:
+  port: 8083
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  queues:
+    requests: ${APP_REQUESTS_QUEUE:refunds}
+    results: ${APP_RESULTS_QUEUE:order-results}
+  simulate:
+    min-delay-ms: 2000
+    max-delay-ms: 3000
+    # Tỉ lệ hoàn tiền thất bại (0..1), dùng khi demo
+    fail-rate: ${APP_FAIL_RATE:0}
+  # Để trống: tự lấy từ EC2 metadata, không có thì dùng hostname
+  instance-id: ${INSTANCE_ID:}

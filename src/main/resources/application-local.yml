@@ -1,0 +1,7 @@
+# Chạy trên laptop: SQS thật trên AWS (queue -dev) hoặc ElasticMQ khi chạy bằng docker compose.
+# Credentials AWS lấy từ ~/.aws (aws configure).
+app:
+  # Queue riêng cho dev, KHÔNG dùng chung với môi trường AWS
+  queues:
+    requests: ${APP_REQUESTS_QUEUE:refunds-dev}
+    results: ${APP_RESULTS_QUEUE:order-results-dev}
